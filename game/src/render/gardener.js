@@ -3,7 +3,7 @@
 import { ellipse, roundRect, shade, WATER } from './palette.js';
 import { toolIcon, wateringCan } from './icons.js';
 
-const SCALE = 1.25;
+const SCALE = 1.4;
 const SKIN = '#e8b48a', SHIRT = '#f1e4c8', DUNGAREE = '#5d8a62', BOOT = '#5a3a24', HAT = '#e6c46e', RIBBON = '#c4623a';
 
 /** Draw the gardener standing at (x, y) (their feet). `pose` is idle, walk, pour, dig or pick; `t` drives motion. */

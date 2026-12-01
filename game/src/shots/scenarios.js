@@ -7,6 +7,7 @@ import { endDay } from '../sim/day-cycle.js';
 import { sellCrop, initPrices, refreshOrders, buyUpgrade, updatePrices } from '../sim/market.js';
 import { rollForecast } from '../sim/weather.js';
 import { CROPS } from '../data/crops.js';
+import { PLOT } from '../data/garden-layout.js';
 
 // A planting row: [bed, first plot, last plot, crop, age in days on the shot day, pick when ripe?]
 // An age past the shot day never sows: such a row only tends (picks) what is already growing there.
@@ -25,7 +26,7 @@ const PLANS = {
     ],
     dry: [[3, 4], [3, 5], [4, 0], [2, 9], [0, 8], [1, 9], [5, 1]],
     laterBeds: [3, 5],
-    player: { x: 336, y: 540, dir: 'right', pose: 'pour', aim: [4, 8] },
+    player: { x: 336, y: 578, dir: 'right', pose: 'pour', aim: [4, 9] },
   },
   seasons: {
     after: 'cover', season: 2, day: 19, clock: 15 * 60 + 40, weather: 'storm', forecast: ['rain', 'frost', 'frost', 'cloud'],
@@ -36,7 +37,7 @@ const PLANS = {
       [3, 0, 3, 'radish', 2, false], [3, 4, 7, 'carrot', 5, false], [3, 8, 11, 'chard', 99, true], [4, 0, 3, 'dahlia', 99, true], [4, 4, 7, 'lettuce', 3, false],
       [5, 0, 3, 'pumpkin', 5, false], [5, 8, 11, 'cabbage', 0, false],
     ],
-    player: { x: 180, y: 560, dir: 'right', pose: 'idle' },
+    player: { x: 180, y: 578, dir: 'right', pose: 'idle' },
     toast: 'Storm: every bed soaked · summer crops died back with the season',
   },
   almanac: {
@@ -47,7 +48,7 @@ const PLANS = {
       [2, 0, 3, 'carrot', 7, false], [2, 4, 7, 'potato', 5, false], [2, 8, 11, 'beet', 1, false],
       [3, 0, 5, 'chard', 4, false], [3, 6, 11, 'strawberry', 2, false], [4, 0, 11, 'radish', 1, false],
     ],
-    player: { x: 340, y: 326, dir: 'down', pose: 'idle' }, overlay: 'almanac',
+    player: { x: 340, y: 330, dir: 'down', pose: 'idle' }, overlay: 'almanac',
   },
   market: {
     season: 1, day: 20, clock: 17 * 60 + 10, weather: 'sun', forecast: ['sun', 'cloud', 'rain', 'heat'],
@@ -154,7 +155,7 @@ function pose(game, plan) {
   let hoverPlot = null;
   if (plan.player.aim) {
     hoverPlot = game.beds[plan.player.aim[0]].plots[plan.player.aim[1]];
-    pl.target = { x: hoverPlot.x + 28, y: hoverPlot.y + 34 };
+    pl.target = { x: hoverPlot.x + PLOT / 2, y: hoverPlot.y + PLOT * 0.6 };
   }
   return { game, overlay: plan.overlay ?? null, hoverPlot, toast: plan.toast ?? null };
 }

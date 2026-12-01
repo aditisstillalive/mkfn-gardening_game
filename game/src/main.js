@@ -35,8 +35,8 @@ if (shot) {
   view.now = session.frozenT;
   if (s.toast) view.toasts.push({ text: s.toast, until: 1e9 });
   if (s.hoverPlot && s.game.player.pose === 'pour') { // the frozen frame catches the splash mid-air
-    spawnParticles(view.particles, 'water', s.hoverPlot.x + 28, s.hoverPlot.y + 38, view.now - 0.22);
-    s.game.fx.push({ x: s.hoverPlot.x + 28, y: s.hoverPlot.y + 4, text: 'Watered', color: '#bfe6ff', t0: view.now - 0.35, life: 1.1 });
+    spawnParticles(view.particles, 'water', s.hoverPlot.x + 32, s.hoverPlot.y + 44, view.now - 0.22);
+    s.game.fx.push({ x: s.hoverPlot.x + 32, y: s.hoverPlot.y + 4, text: 'Watered', color: '#bfe6ff', t0: view.now - 0.35, life: 1.1 });
   }
 } else {
   session.game = (!params.has('new') && loadGame()) || createGame((Date.now() % 100000) + 1);

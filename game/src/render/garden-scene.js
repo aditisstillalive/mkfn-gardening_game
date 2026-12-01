@@ -45,7 +45,7 @@ export function drawGarden(ctx, game, t, view) {
 
 function plantOn(ctx, p, t, pulse) {
   const jx = (hash2(p.bed * 7 + p.c, p.r) - 0.5) * 6;
-  const scale = 1 + Math.sin(pulse * Math.PI) * 0.22; // a crop that changed stage overnight bounces at dawn
+  const scale = (PLOT / 56) * (1 + Math.sin(pulse * Math.PI) * 0.22); // a crop that changed stage overnight bounces at dawn
   drawPlant(ctx, p.crop.id, p.crop.growth, p.x + PLOT / 2 + jx, p.y + PLOT * 0.8, { t, scale, wilt: Math.min(1, p.crop.dry / 2.5), dead: p.crop.dead, marker: true });
 }
 
@@ -78,15 +78,15 @@ function paintGround(season) {
   }
   // gravel walks around and between the beds
   g.fillStyle = season.id === 'winter' ? '#d9d6cc' : '#d8c59c';
-  roundRect(g, 34, 96, 932, 470, 26); g.fill();
+  roundRect(g, 22, 94, 956, 488, 26); g.fill();
   g.strokeStyle = 'rgba(90,70,40,0.25)'; g.lineWidth = 3; g.stroke();
   for (let i = 0; i < 2200; i++) {
-    const x = 40 + hash2(i, 11) * 920, y = 100 + hash2(i, 12) * 460;
+    const x = 28 + hash2(i, 11) * 944, y = 98 + hash2(i, 12) * 480;
     g.fillStyle = hash2(i, 13) > 0.5 ? 'rgba(120,96,60,0.35)' : 'rgba(255,250,235,0.5)';
     ellipse(g, x, y, 1 + hash2(i, 14) * 2, 1 + hash2(i, 15) * 1.5); g.fill();
   }
   // stepping stones toward the well and the cart
-  for (const [sx, sy] of [[150, 590], [190, 610], [800, 592], [760, 600], [480, 590], [520, 612]]) {
+  for (const [sx, sy] of [[150, 604], [186, 622], [800, 604], [760, 614], [480, 604], [520, 622]]) {
     g.fillStyle = '#b9b2a2'; ellipse(g, sx, sy, 16, 9); g.fill();
     g.fillStyle = '#cfc8b8'; ellipse(g, sx - 2, sy - 2, 12, 6); g.fill();
   }
@@ -132,8 +132,8 @@ function cottage(g, season) {
 function flowerBorder(g, season) {
   const cols = { spring: ['#f4c6d6', '#f7e27a', '#c9a8e8'], summer: ['#e8506a', '#f7a23a', '#f7f0d0'], autumn: ['#d9743a', '#a8406a', '#e6c23a'], winter: ['#f4f8fb', '#c8d8e8', '#e8eef4'] }[season.id];
   for (let i = 0; i < 70; i++) {
-    const x = 20 + i * 14 + hash2(i, 51) * 6, y = 576 + hash2(i, 52) * 14;
-    if (x > 300 && x < 700 && y > 580) continue;
+    const x = 20 + i * 14 + hash2(i, 51) * 6, y = 590 + hash2(i, 52) * 10;
+    if (x > 300 && x < 700 && y > 594) continue;
     g.fillStyle = shade(season.grass[0], -0.25); ellipse(g, x, y + 4, 7, 4); g.fill();
     g.fillStyle = cols[i % 3]; ellipse(g, x, y, 3.2, 3.2); g.fill();
   }
@@ -177,10 +177,13 @@ function soil(ctx, p) {
   ctx.fillStyle = base;
   ctx.fillRect(p.x + 1, p.y + 1, PLOT - 2, PLOT - 2);
   if (p.tilled) {
-    ctx.strokeStyle = shade(base, -0.22); ctx.lineWidth = 2;
-    for (let i = 0; i < 3; i++) { const yy = p.y + 12 + i * 16; ctx.beginPath(); ctx.moveTo(p.x + 6, yy); ctx.lineTo(p.x + PLOT - 6, yy); ctx.stroke(); }
-    ctx.strokeStyle = shade(base, 0.12); ctx.lineWidth = 1;
-    for (let i = 0; i < 3; i++) { const yy = p.y + 14.5 + i * 16; ctx.beginPath(); ctx.moveTo(p.x + 6, yy); ctx.lineTo(p.x + PLOT - 6, yy); ctx.stroke(); }
+    for (let i = 0; i < 3; i++) { // furrows: a dark groove and its lit ridge
+      const yy = p.y + PLOT * (0.22 + i * 0.29);
+      ctx.strokeStyle = shade(base, -0.22); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(p.x + 6, yy); ctx.lineTo(p.x + PLOT - 6, yy); ctx.stroke();
+      ctx.strokeStyle = shade(base, 0.12); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(p.x + 6, yy + 2.5); ctx.lineTo(p.x + PLOT - 6, yy + 2.5); ctx.stroke();
+    }
   } else {
     ctx.fillStyle = 'rgba(110,150,70,0.55)';
     for (let i = 0; i < 6; i++) { ellipse(ctx, p.x + 8 + hash2(p.c * 9 + i, p.r + p.bed * 5) * 40, p.y + 8 + hash2(i, p.c + p.r * 4 + p.bed) * 40, 3, 2); ctx.fill(); }
@@ -202,7 +205,7 @@ function soil(ctx, p) {
 
 function lockedBed(ctx, bed, r) {
   ctx.fillStyle = '#8fa860'; ctx.fillRect(bed.x, bed.y, BED_COLS * PLOT, BED_ROWS * PLOT);
-  for (let i = 0; i < 60; i++) { ctx.fillStyle = i % 2 ? '#7a9a50' : '#a0b870'; ellipse(ctx, bed.x + hash2(i, 61) * 224, bed.y + hash2(i, 62) * 168, 7, 4); ctx.fill(); }
+  for (let i = 0; i < 60; i++) { ctx.fillStyle = i % 2 ? '#7a9a50' : '#a0b870'; ellipse(ctx, bed.x + hash2(i, 61) * BED_COLS * PLOT, bed.y + hash2(i, 62) * BED_ROWS * PLOT, 7, 4); ctx.fill(); }
   const u = UPGRADES.find((x) => x.id === 'bed6');
   ctx.fillStyle = WOOD_DARK; ctx.fillRect(r.x + r.w / 2 - 3, r.y + 70, 6, 50);
   ctx.fillStyle = PAPER; roundRect(ctx, r.x + r.w / 2 - 58, r.y + 40, 116, 46, 6); ctx.fill();
@@ -298,4 +301,3 @@ function hoverMarker(ctx, game, p, t) {
   ctx.restore();
 }
 
-void BED_ROWS;
