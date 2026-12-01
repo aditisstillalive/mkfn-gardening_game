@@ -245,7 +245,7 @@ const FORMS = {
     }
     if (st >= 3) {
       if (crop.produce === 'berry') for (let i = 0; i < (st === 4 ? 4 : 2); i++) drawProduce(ctx, crop, -12 + i * 8, -4 - (i % 2) * 7, 10, { green: st === 3 });
-      else drawProduce(ctx, crop, 3, -9, st === 4 ? (crop.produce === 'gourd' ? 34 : 26) : 15, { green: st === 3 });
+      else drawProduce(ctx, crop, 3, -11, st === 4 ? (crop.produce === 'gourd' ? 42 : 28) : 15, { green: st === 3 });
     }
     if (st === 4) sparkle(ctx, W * 0.7, -26, 4.5);
   },

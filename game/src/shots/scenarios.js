@@ -1,14 +1,15 @@
 // Screenshot scenarios (?shot=cover|seasons|almanac|market): each plays a scripted gardener through real days of
-// the simulation (tilling, sowing, watering, picking, selling, sleeping) so the shot shows a garden the game
-// itself grew. Then it poses the gardener, freezes time and opens the right panel.
-import { createGame } from './../sim/game-state.js';
-import { till, sow, water, harvest, refillCan } from '../sim/garden-actions.js';
+// the simulation (tilling, sowing, watering, picking, selling, sleeping) so the shot shows a garden the game itself
+// grew. `after` chains plans: the autumn shot is the cover's own allotment, played on through the season's turn.
+import { createGame } from '../sim/game-state.js';
+import { till, sow, water, harvest, refillCan, compost } from '../sim/garden-actions.js';
 import { endDay } from '../sim/day-cycle.js';
 import { sellCrop, initPrices, refreshOrders, buyUpgrade, updatePrices } from '../sim/market.js';
 import { rollForecast } from '../sim/weather.js';
 import { CROPS } from '../data/crops.js';
 
-// A planting plan row: [bed, first plot, last plot, crop, age in days on the shot day, pick when ripe?]
+// A planting row: [bed, first plot, last plot, crop, age in days on the shot day, pick when ripe?]
+// An age past the shot day never sows: such a row only tends (picks) what is already growing there.
 const PLANS = {
   cover: {
     season: 1, day: 17, clock: 10 * 60 + 20, weather: 'sun', forecast: ['heat', 'rain', 'sun', 'storm'],
@@ -25,22 +26,18 @@ const PLANS = {
     dry: [[3, 4], [3, 5], [4, 0], [2, 9], [0, 8], [1, 9], [5, 1]],
     laterBeds: [3, 5],
     player: { x: 336, y: 540, dir: 'right', pose: 'pour', aim: [4, 8] },
-    overlay: null, toast: null,
   },
   seasons: {
-    season: 2, day: 19, clock: 15 * 60 + 40, weather: 'storm', forecast: ['rain', 'frost', 'frost', 'cloud'],
-    upgrades: ['can2', 'bed6', 'sprinkler'], coins: 2380, keep: 4,
+    after: 'cover', season: 2, day: 19, clock: 15 * 60 + 40, weather: 'storm', forecast: ['rain', 'frost', 'frost', 'cloud'],
+    upgrades: ['sprinkler'], coins: 2380, keep: 4,
     rows: [
-      [0, 0, 11, 'radish', 18, true], [1, 0, 11, 'lettuce', 18, true], [3, 0, 11, 'beet', 18, true],
-      [0, 0, 3, 'pumpkin', 15, false], [0, 4, 7, 'pumpkin', 9, false], [0, 8, 11, 'squash', 13, true],
-      [1, 0, 3, 'kale', 11, true], [1, 4, 7, 'cabbage', 7, false], [1, 8, 11, 'beet', 6, false],
-      [2, 0, 3, 'sunflower', 12, false], [2, 4, 7, 'dahlia', 14, true], [2, 8, 11, 'eggplant', 16, true],
-      [3, 0, 3, 'carrot', 7, false], [3, 4, 7, 'radish', 2, false], [3, 8, 11, 'lettuce', 3, false],
-      [4, 0, 3, 'chard', 9, true], [4, 4, 7, 'pumpkin', 4, false], [4, 8, 11, 'cabbage', 0, false],
+      [0, 0, 3, 'pumpkin', 17, false], [0, 4, 7, 'pumpkin', 10, false], [0, 8, 11, 'squash', 13, true],
+      [1, 8, 11, 'kale', 11, true], [2, 0, 3, 'cabbage', 8, false], [2, 4, 7, 'beet', 6, false], [2, 8, 11, 'eggplant', 99, true],
+      [3, 0, 3, 'radish', 2, false], [3, 4, 7, 'carrot', 5, false], [3, 8, 11, 'chard', 99, true], [4, 0, 3, 'dahlia', 99, true], [4, 4, 7, 'lettuce', 3, false],
+      [5, 0, 3, 'pumpkin', 5, false], [5, 8, 11, 'cabbage', 0, false],
     ],
-    dead: [[5, 0, 'corn'], [5, 1, 'corn'], [5, 2, 'melon'], [5, 3, 'tomato'], [5, 4, 'bean'], [5, 5, 'basil'], [5, 6, 'cucumber'], [5, 7, 'tomato']],
     player: { x: 180, y: 560, dir: 'right', pose: 'idle' },
-    overlay: null, toast: 'Storm: every bed soaked, no watering needed today',
+    toast: 'Storm: every bed soaked · summer crops died back with the season',
   },
   almanac: {
     season: 0, day: 12, clock: 8 * 60 + 30, weather: 'cloud', forecast: ['rain', 'sun', 'sun', 'cloud'], upgrades: [], coins: 640,
@@ -71,6 +68,20 @@ export const SHOT_NAMES = Object.keys(PLANS);
 export function buildScenario(name) {
   const plan = PLANS[name] ?? PLANS.cover;
   const game = createGame(7);
+  const first = plan.after ? PLANS[plan.after] : plan;
+  openSeason(game, first);
+  playUntil(game, first, first.day);
+  if (plan.after) { // finish the earlier season's days, let it turn, then garden the new one
+    while (game.season === first.season) { playDay(game, first, game.day); endDay(game); }
+    for (const u of plan.upgrades) grant(game, u);
+    playUntil(game, plan, plan.day);
+  }
+  playDay(game, plan, plan.day, true);
+  if (plan.harvestAll) for (const b of game.beds) for (const p of b.plots) harvest(game, p);
+  return pose(game, plan);
+}
+
+function openSeason(game, plan) {
   game.season = plan.season;
   game.day = 1;
   game.weather.forecast = rollForecast(game, 5);
@@ -78,57 +89,34 @@ export function buildScenario(name) {
   game.orders = [];
   initPrices(game);
   refreshOrders(game);
-  for (const u of plan.upgrades) { game.coins += 5000; buyUpgrade(game, u); game.coins -= 5000; }
+  for (const u of plan.upgrades) grant(game, u);
   for (const c of CROPS) game.seeds[c.id] = 40;
-
-  // Play the days before the shot: sow on schedule, water everything, pick the plots marked for picking.
-  for (let d = 1; d < plan.day; d++) {
-    playDay(game, plan, d);
-    endDay(game);
-  }
-  playDay(game, plan, plan.day, true);
-  if (plan.harvestAll) for (const b of game.beds) for (const p of b.plots) harvest(game, p);
-  for (const [bed, i, crop] of plan.dead ?? []) {
-    const p = game.beds[bed].plots[i];
-    p.tilled = true;
-    p.crop = { id: crop, growth: 6, dry: 0, dead: true, harvests: 0 };
-  }
-  for (const c of CROPS) game.seeds[c.id] = 0;
-  Object.assign(game.seeds, { tomato: 6, carrot: 12, beet: 9, basil: 5, corn: 4, sunflower: 7, melon: 3, bean: 8, lavender: 2, cabbage: 6, kale: 10, pumpkin: 4, radish: 14, garlic: 5, pea: 6, dahlia: 3, courgette: 5, chard: 6 });
-  game.seedSel = plan.season === 2 ? 'kale' : plan.season === 0 ? 'radish' : 'carrot';
-  game.weather.today = plan.weather;
-  game.weather.forecast = [...plan.forecast, 'sun'];
-  game.coins = plan.coins;
-  game.clock = plan.clock;
-  game.energy = 72;
-  game.ledgerToday = Math.round(game.coins * 0.11);
-  game.can.water = Math.round(game.can.cap * 0.6);
-  game.compost = 4;
-  updatePrices(game);
-
-  const pl = game.player;
-  Object.assign(pl, { x: plan.player.x, y: plan.player.y, dir: plan.player.dir, pose: plan.player.pose, poseT: 0, poseLen: 1e9 });
-  game.tool = 'can';
-  let hoverPlot = null;
-  if (plan.player.aim) {
-    const p = game.beds[plan.player.aim[0]].plots[plan.player.aim[1]];
-    pl.target = { x: p.x + 28, y: p.y + 34 };
-    hoverPlot = p;
-  }
-  return { game, overlay: plan.overlay, hoverPlot, toast: plan.toast ?? null };
 }
 
+function grant(game, id) {
+  game.coins += 5000;
+  buyUpgrade(game, id);
+  game.coins -= 5000;
+}
+
+function playUntil(game, plan, day) {
+  while (game.day < day) {
+    playDay(game, plan, game.day);
+    endDay(game);
+  }
+}
+
+/** One scripted morning: sow what is due today, pick the rows marked for picking, water every crop. */
 function playDay(game, plan, d, shotDay = false) {
-  refillCan(game);
-  for (const [bed, a, b, crop, age, pick] of plan.rows) {
+  for (const [bed, a, b, crop, age] of plan.rows) {
     if (plan.day - age !== d) continue;
     for (let i = a; i <= b; i++) {
       const p = game.beds[bed].plots[i];
-      if (p.crop) p.crop = null;
+      p.crop = null;
       till(game, p);
+      if (p.fertility < 0.6) { game.compost = 9; compost(game, p); } // tired soil gets fed before sowing
       sow(game, p, crop);
     }
-    void pick;
   }
   for (const [bed, a, b, crop, , pick] of plan.rows) {
     for (let i = a; i <= b; i++) {
@@ -138,16 +126,35 @@ function playDay(game, plan, d, shotDay = false) {
         const keep = plan.keep ?? 8;
         if (r.ok && game.harvest[r.crop] > keep + 4) sellCrop(game, r.crop, game.harvest[r.crop] - keep);
       }
-      const notYet = shotDay && (plan.laterBeds ?? []).includes(bed);
-      if (p.crop && !notYet) { refillCan(game); water(game, p); }
     }
+  }
+  for (const bed of game.beds) {
+    if (shotDay && (plan.laterBeds ?? []).includes(bed.index)) continue;
+    for (const p of bed.plots) if (p.crop && !p.crop.dead) { refillCan(game); water(game, p); }
   }
   if (shotDay) { // the plots the gardener has not reached yet this morning
-    for (const [bed, i] of plan.dry ?? []) {
-      const p = game.beds[bed].plots[i];
-      p.moisture = 0.12;
-      p.wateredToday = false;
-    }
+    for (const [bed, i] of plan.dry ?? []) Object.assign(game.beds[bed].plots[i], { moisture: 0.12, wateredToday: false });
   }
   game.energy = 100;
+}
+
+/** Freeze the shot: the satchel, weather, clock and the gardener's pose. */
+function pose(game, plan) {
+  for (const c of CROPS) game.seeds[c.id] = 0;
+  Object.assign(game.seeds, { tomato: 6, carrot: 12, beet: 9, basil: 5, corn: 4, sunflower: 7, melon: 3, bean: 8, lavender: 2, cabbage: 6, kale: 10, pumpkin: 4, radish: 14, garlic: 5, pea: 6, dahlia: 3, courgette: 5, chard: 6 });
+  game.seedSel = plan.season === 2 ? 'kale' : plan.season === 0 ? 'radish' : 'carrot';
+  game.weather.today = plan.weather;
+  game.weather.forecast = [...plan.forecast, 'sun'];
+  Object.assign(game, { coins: plan.coins, clock: plan.clock, energy: 72, compost: 4, tool: 'can' });
+  game.ledgerToday = Math.round(game.coins * 0.11);
+  game.can.water = Math.round(game.can.cap * 0.6);
+  updatePrices(game);
+  const pl = game.player;
+  Object.assign(pl, { x: plan.player.x, y: plan.player.y, dir: plan.player.dir, pose: plan.player.pose, poseT: 0, poseLen: 1e9 });
+  let hoverPlot = null;
+  if (plan.player.aim) {
+    hoverPlot = game.beds[plan.player.aim[0]].plots[plan.player.aim[1]];
+    pl.target = { x: hoverPlot.x + 28, y: hoverPlot.y + 34 };
+  }
+  return { game, overlay: plan.overlay ?? null, hoverPlot, toast: plan.toast ?? null };
 }
