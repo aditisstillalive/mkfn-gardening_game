@@ -33,31 +33,35 @@ function stageEntry(): void {
   if (existsSync(join(repo, 'screenshots'))) cpSync(join(repo, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
-/** Sum the game's source text the way the dossier counts it, so a run warns before the text cap cuts a file. */
-function sourceBytes(dir: string): number {
-  let total = 0;
+/** Count the game's source files the way the dossier does (vendor/ and *.min.* files are not source). */
+function sourceFiles(dir: string): number {
+  let n = 0;
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) total += name === 'vendor' ? 0 : sourceBytes(path);
-    else if (/\.(html|js|mjs|css|json)$/.test(name) && !/\.min\.(js|mjs|css)$/.test(name)) total += statSync(path).size;
+    if (statSync(path).isDirectory()) n += name === 'vendor' ? 0 : sourceFiles(path);
+    else if (/\.(html|js|mjs|css|json)$/.test(name) && !/\.min\.(js|mjs|css)$/.test(name)) n++;
   }
-  return total;
+  return n;
 }
 
-/** Write dossier.json, or explain what the dossier library refused and exit 1. */
+/** Write dossier.json, or explain what the dossier library refused and exit 1; then report how full its text is. */
 function writeDossier(): void {
+  let dossier: Uint8Array | string;
   try {
-    writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+    dossier = buildDossier(out, caps);
   } catch (err) {
     if (!(err instanceof DossierError)) throw err;
     console.error(`main.ts: no dossier.json written: ${err.message}`);
     process.exitCode = 1;
     return;
   }
+  writeFileSync(join(out, 'dossier.json'), dossier);
+  const json = typeof dossier === 'string' ? dossier : Buffer.from(dossier).toString('utf8');
+  const text: string = JSON.parse(json).text ?? '';
+  const used = Buffer.byteLength(text);
   const shots = readdirSync(join(out, 'screenshots')).filter((n) => !n.startsWith('.')).sort();
-  const text = sourceBytes(join(out, 'game'));
-  console.log(`Bramblewick Allotment: dossier written with ${shots.length} screenshots (${shots.join(', ')}), ${text} bytes of source text (cap ${caps.text_max_bytes}).`);
-  if (text > caps.text_max_bytes - 4096) console.warn('main.ts: the source text is near the dossier cap; trim before it cuts a file.');
+  console.log(`Bramblewick Allotment: ${sourceFiles(join(out, 'game'))} source files, ${shots.length} screenshots (${shots.join(', ')}); dossier ${Buffer.byteLength(json)} bytes, text ${used}/${caps.text_max_bytes} bytes.`);
+  if (/\nCut at |left out/.test(text.slice(-400))) console.warn('main.ts: the dossier text was cut: some source is not shown whole. Trim the game source.');
 }
 
 stageEntry();
