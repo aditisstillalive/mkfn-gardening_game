@@ -4,6 +4,7 @@ import { CROP_BY_ID, stageFor } from '../data/crops.js';
 import { PLOT, BED_COLS, BED_ROWS } from '../data/garden-layout.js';
 import { SEASONS } from '../data/seasons.js';
 import { SEASON_GOALS } from '../data/progression.js';
+import { companionBonus } from './companions.js';
 
 const ENERGY = { hoe: 2, water: 1, sow: 1, harvest: 0.5, compost: 1 };
 
@@ -102,7 +103,8 @@ export function harvest(game, plot) {
   if (plot.crop.dead) return till(game, plot);
   if (!isRipe(plot)) return fail('Not ripe yet');
   const crop = CROP_BY_ID[plot.crop.id];
-  const bumper = plot.fertility > 0.75 ? 2 : 1; // rich soil gives a double crop
+  const bees = companionBonus(game, plot).bees ? 1 : 0; // flowers next door: pollinated, one more to pick
+  const bumper = (plot.fertility > 0.75 ? 2 : 1) + bees; // rich soil gives a double crop
   game.harvest[crop.id] = (game.harvest[crop.id] ?? 0) + bumper;
   game.stats.harvested += bumper;
   if (SEASON_GOALS[SEASONS[game.season].id].crop === crop.id) game.goal.delivered += bumper;
@@ -114,7 +116,7 @@ export function harvest(game, plot) {
     plot.crop = null;
   }
   spend(game, 'harvest');
-  return { ok: true, text: `+${bumper} ${crop.name}${bumper > 1 ? ' (rich soil!)' : ''}`, kind: 'harvest', crop: crop.id, n: bumper };
+  return { ok: true, text: `+${bumper} ${crop.name}${bees ? ' (bees!)' : bumper > 1 ? ' (rich soil!)' : ''}`, kind: 'harvest', crop: crop.id, n: bumper };
 }
 
 export function compost(game, plot) {

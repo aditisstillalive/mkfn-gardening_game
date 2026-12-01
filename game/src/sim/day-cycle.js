@@ -7,6 +7,7 @@ import { rand } from '../core/rng.js';
 import { DAY_START, allPlots } from './game-state.js';
 import { advanceWeather } from './weather.js';
 import { marketNight, ordersNight } from './market.js';
+import { companionBonus, legumesFeedSoil } from './companions.js';
 
 const WILT_DAYS = 3; // dry nights in a row before a crop withers
 
@@ -22,7 +23,8 @@ export function endDay(game) {
       if (c.growth < crop.days) {
         if (plot.moisture >= crop.water) {
           const before = stageFor(crop, c.growth);
-          c.growth = Math.min(crop.days, c.growth + wx.grow * (plot.fertility < 0.25 ? 0.5 : 1));
+          const basil = companionBonus(game, plot).basil ? 1.25 : 1;
+          c.growth = Math.min(crop.days, c.growth + wx.grow * basil * (plot.fertility < 0.25 ? 0.5 : 1));
           c.dry = 0;
           c.stageUp = stageFor(crop, c.growth) > before; // the morning shows it with a little bounce
           s.grew++;
@@ -47,6 +49,8 @@ export function endDay(game) {
     if (!plot.crop && plot.tilled) plot.fertility = Math.min(1, plot.fertility + 0.04); // fallow soil rests
     plot.wateredToday = false;
   }
+
+  legumesFeedSoil(game);
 
   // The calendar turns; crops out of their season die back when a new season begins.
   game.day++;

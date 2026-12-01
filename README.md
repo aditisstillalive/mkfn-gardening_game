@@ -34,6 +34,8 @@ node serve.ts          # then open http://localhost:8080
   to ripe. Three dry nights and it withers. Regrowing crops (tomato, beans, strawberry...) fruit again after picking.
 - **Soil**: moisture carries over and dries by the day's weather; fertility drops with each harvest, legumes put it
   back, compost restores it, and rich soil gives double harvests.
+- **Companions**: flowers in bloom bring bees (+1 pick for fruiting neighbours), legumes feed the soil beside them,
+  basil makes tomatoes, peppers and aubergines grow faster. The plot inspector (hover a plot) shows all of it.
 - **Seasons and weather**: 28-day seasons; crops out of season die back when it turns. Weather is rolled four days
   ahead (sun, heat, overcast, rain, storm, frost, snow); rain and snow water the beds, frost sets tender crops back.
 - **Market and goals**: prices sag when you flood a crop and recover overnight; patrons post orders with deadlines;

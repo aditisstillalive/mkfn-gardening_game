@@ -3,12 +3,15 @@
 import { CROP_BY_ID, STAGES, stageFor } from '../data/crops.js';
 import { PLOT } from '../data/garden-layout.js';
 import { isRipe } from '../sim/garden-actions.js';
+import { companionBonus } from '../sim/companions.js';
 import { drawProduce } from './produce-art.js';
 import { card, roundRect, text, shade, INK, WATER, SAGE, TERRACOTTA, GOLD } from './palette.js';
 
 export function drawPlotInspector(ctx, game, plot) {
   if (!plot || game.beds[plot.bed].locked) return;
-  const w = 190, h = plot.crop ? 112 : 78;
+  const pals = companionBonus(game, plot);
+  const help = [pals.bees && `bees from ${pals.bees}: +1 pick`, pals.basil && 'basil: grows 25% faster', pals.legume && `${pals.legume} feeds this soil`].filter(Boolean);
+  const w = 190, h = (plot.crop ? 112 : 78) + help.length * 16 + (help.length ? 6 : 0);
   const x = plot.x + PLOT + 190 > 1000 ? plot.x - w - 8 : plot.x + PLOT + 8;
   const y = Math.max(96, Math.min(plot.y - 10, 700 - h));
   card(ctx, x, y, w, h, 'rgba(250,243,226,0.97)', 9);
@@ -27,6 +30,7 @@ export function drawPlotInspector(ctx, game, plot) {
   }
   meter(ctx, x + 10, ty + 6, w - 20, plot.moisture, WATER, `moisture ${Math.round(plot.moisture * 100)}%`, c ? c.water : null);
   meter(ctx, x + 10, ty + 34, w - 20, plot.fertility, '#8a5a2e', `soil ${plot.fertility > 0.75 ? 'rich · x2 harvest' : plot.fertility < 0.3 ? 'tired · slow' : 'fair'} ${Math.round(plot.fertility * 100)}%`);
+  help.forEach((line, i) => text(ctx, `✿ ${line}`, x + 10, ty + 68 + i * 16, { size: 10.5, color: '#7a4767', weight: '800' }));
 }
 
 function meter(ctx, x, y, w, frac, col, label, mark = null) {
