@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.jpg", "query": "?shot=cover", "shows": "Summer day 17: 18 crop kinds at every stage, can mid-pour, satchel, basket, calendar, orders" },
+  { "name": "2-seasons.jpg", "query": "?shot=seasons", "shows": "Autumn storm soaking the beds, ripe pumpkins, frost in the forecast, summer crops died back" },
+  { "name": "3-almanac.jpg", "query": "?shot=almanac", "shows": "Seed Almanac: 28 crops drawn at 5 stages with seasons, days, water and coins per day" },
+  { "name": "4-market.jpg", "query": "?shot=market", "shows": "Village market: price board with trends, seed stall, upgrade bench, filled orders" }
+]
