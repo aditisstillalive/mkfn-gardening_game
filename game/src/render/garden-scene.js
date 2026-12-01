@@ -25,9 +25,10 @@ export function drawGarden(ctx, game, t, view) {
 
   // Everything that stands up is drawn back to front.
   const items = [];
+  const pulse = Math.max(0, 1 - ((view.now ?? 0) - (view.wokeAt ?? -9)) / 0.7);
   for (const bed of game.beds) {
     if (bed.locked) continue;
-    for (const p of bed.plots) if (p.crop) items.push({ y: p.y + PLOT * 0.8, draw: () => plantOn(ctx, p, t) });
+    for (const p of bed.plots) if (p.crop) items.push({ y: p.y + PLOT * 0.8, draw: () => plantOn(ctx, p, t, p.crop.stageUp ? pulse : 0) });
   }
   items.push({ y: PROPS.well.y + 30, draw: () => well(ctx, game) });
   items.push({ y: PROPS.compost.y + PROPS.compost.h, draw: () => compostBay(ctx, game) });
@@ -42,9 +43,10 @@ export function drawGarden(ctx, game, t, view) {
   if (game.player.pose === 'pour' && game.player.target) drawPourStream(ctx, spoutPoint(game), game.player.target, (t * 1.6) % 1);
 }
 
-function plantOn(ctx, p, t) {
+function plantOn(ctx, p, t, pulse) {
   const jx = (hash2(p.bed * 7 + p.c, p.r) - 0.5) * 6;
-  drawPlant(ctx, p.crop.id, p.crop.growth, p.x + PLOT / 2 + jx, p.y + PLOT * 0.8, { t, wilt: Math.min(1, p.crop.dry / 2.5), dead: p.crop.dead, marker: true });
+  const scale = 1 + Math.sin(pulse * Math.PI) * 0.22; // a crop that changed stage overnight bounces at dawn
+  drawPlant(ctx, p.crop.id, p.crop.growth, p.x + PLOT / 2 + jx, p.y + PLOT * 0.8, { t, scale, wilt: Math.min(1, p.crop.dry / 2.5), dead: p.crop.dead, marker: true });
 }
 
 function badges(ctx, p, t) {

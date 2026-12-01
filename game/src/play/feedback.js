@@ -2,6 +2,7 @@
 // failures, a sound, and the gardener's pose (pour, dig, pick).
 import { SFX } from '../core/audio.js';
 import { PLOT } from '../data/garden-layout.js';
+import { spawnParticles } from '../render/particles.js';
 
 const COLORS = { till: '#f3d9a8', sow: '#c8f0a0', water: '#bfe6ff', refill: '#bfe6ff', harvest: '#ffe27a', compost: '#e0c8a0', coins: '#ffe27a' };
 const POSES = { water: ['pour', 0.75], till: ['dig', 0.35], harvest: ['pick', 0.3], sow: ['pick', 0.25], compost: ['dig', 0.3] };
@@ -16,6 +17,7 @@ export function report(game, view, outcome, at = null) {
   SFX[outcome.kind]?.();
   if (at) {
     const x = at.x + (at.c !== undefined ? PLOT / 2 : 0), y = at.y + (at.c !== undefined ? PLOT / 3 : 0);
+    spawnParticles(view.particles, outcome.kind, x, y + 20, view.now);
     game.fx.push({ x, y, text: outcome.text, color: COLORS[outcome.kind] ?? '#fff', t0: view.now, life: 1.1, crop: outcome.crop ?? null });
     if (game.fx.length > 30) game.fx.shift();
   }

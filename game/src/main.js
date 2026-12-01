@@ -10,6 +10,8 @@ import { drawGarden } from './render/garden-scene.js';
 import { drawWeather } from './render/sky-and-weather.js';
 import { drawHud } from './render/hud.js';
 import { drawAlmanac, drawMarket, drawNightLedger, drawHelp } from './render/overlays.js';
+import { drawParticles, spawnParticles } from './render/particles.js';
+import { drawPlotInspector } from './render/plot-inspector.js';
 import { buildScenario } from './shots/scenarios.js';
 import { SEASONS } from './data/seasons.js';
 
@@ -21,7 +23,7 @@ const ctx = canvas.getContext('2d');
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
 
-const view = { overlay: 'help', hits: [], toasts: [], now: 0, mouse: { x: 0, y: 0 }, mouseActive: false, hoverPlot: null, nightFade: 1 };
+const view = { overlay: 'help', hits: [], toasts: [], particles: [], now: 0, wokeAt: -9, mouse: { x: 0, y: 0 }, mouseActive: false, hoverPlot: null, nightFade: 1 };
 const session = { game: null, view, keys: new Set(), frozenT: null };
 
 if (shot) {
@@ -32,6 +34,10 @@ if (shot) {
   session.frozenT = 3.3;
   view.now = session.frozenT;
   if (s.toast) view.toasts.push({ text: s.toast, until: 1e9 });
+  if (s.hoverPlot && s.game.player.pose === 'pour') { // the frozen frame catches the splash mid-air
+    spawnParticles(view.particles, 'water', s.hoverPlot.x + 28, s.hoverPlot.y + 38, view.now - 0.22);
+    s.game.fx.push({ x: s.hoverPlot.x + 28, y: s.hoverPlot.y + 4, text: 'Watered', color: '#bfe6ff', t0: view.now - 0.35, life: 1.1 });
+  }
 } else {
   session.game = (!params.has('new') && loadGame()) || createGame((Date.now() % 100000) + 1);
 }
@@ -72,6 +78,7 @@ function update(dt) {
   updateGardener(game, session.keys, dt);
   view.hoverPlot = view.mouseActive && view.mouse.x < 1000 ? plotAt(game, view.mouse.x, view.mouse.y) : null;
   game.fx = game.fx.filter((p) => view.now - p.t0 < p.life);
+  view.particles = view.particles.filter((p) => view.now - p.t0 < p.life);
 }
 
 function render(t) {
@@ -81,7 +88,9 @@ function render(t) {
   ctx.save();
   ctx.beginPath(); ctx.rect(0, 0, 1000, H); ctx.clip();
   drawGarden(ctx, game, t, view);
+  drawParticles(ctx, view.particles, t);
   drawWeather(ctx, game, t);
+  if (!view.overlay) drawPlotInspector(ctx, game, view.hoverPlot);
   if (view.overlay === 'almanac') drawAlmanac(ctx, game, view, t);
   if (view.overlay === 'market') drawMarket(ctx, game, view);
   ctx.restore();

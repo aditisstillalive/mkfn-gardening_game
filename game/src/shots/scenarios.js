@@ -24,7 +24,7 @@ const PLANS = {
     ],
     dry: [[3, 4], [3, 5], [4, 0], [2, 9], [0, 8], [1, 9], [5, 1]],
     laterBeds: [3, 5],
-    player: { x: 338, y: 474, dir: 'right', pose: 'pour', aim: [4, 4] },
+    player: { x: 336, y: 540, dir: 'right', pose: 'pour', aim: [4, 8] },
     overlay: null, toast: null,
   },
   seasons: {

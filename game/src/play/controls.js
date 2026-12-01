@@ -123,6 +123,7 @@ export function sleep(session, dozed = false) {
 function wake(session) {
   const { game, view } = session;
   view.overlay = null;
+  view.wokeAt = view.now;
   game.player.x = 500; game.player.y = 328; game.player.dir = 'down'; game.player.tx = null;
   toast(view, `Good morning: ${SEASONS[game.season].name} ${game.day}`);
 }

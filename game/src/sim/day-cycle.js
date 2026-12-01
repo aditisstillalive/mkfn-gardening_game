@@ -18,11 +18,13 @@ export function endDay(game) {
     const c = plot.crop;
     if (c && !c.dead) {
       const crop = CROP_BY_ID[c.id];
+      c.stageUp = false;
       if (c.growth < crop.days) {
         if (plot.moisture >= crop.water) {
           const before = stageFor(crop, c.growth);
           c.growth = Math.min(crop.days, c.growth + wx.grow * (plot.fertility < 0.25 ? 0.5 : 1));
           c.dry = 0;
+          c.stageUp = stageFor(crop, c.growth) > before; // the morning shows it with a little bounce
           s.grew++;
           if (c.growth >= crop.days && before < 4) s.ripened++;
         } else {
