@@ -192,11 +192,12 @@ export function drawNightLedger(ctx, game, view) {
   });
   let ny = y + 78 + rows.length * 30 + 6;
   if (s.seasonTurn) {
-    text(ctx, `${s.seasonTurn.name} begins: ${s.seasonTurn.died} crops out of season died back`, x + w / 2, ny, { size: 14, align: 'center', color: PLUM, weight: '800' });
+    const goal = s.seasonTurn.met ? 'goal met: +500c' : 'goal missed';
+    text(ctx, `${s.seasonTurn.name} begins · ${s.seasonTurn.died} crops died back · ${goal}`, x + w / 2, ny, { size: 14, align: 'center', color: PLUM, weight: '800' });
     ny += 30;
   }
   weatherIcon(ctx, game.weather.today, x + 60, ny + 10, 1);
-  text(ctx, `Tomorrow: ${WEATHER[game.weather.today].name}${s.festival ? ` · ${s.festival.name}!` : ''}`, x + 84, ny + 16, { size: 15, weight: '700' });
+  text(ctx, `Tomorrow: ${WEATHER[game.weather.today].name}${s.festival ? ` · ${s.festival.name}!` : ''}${s.prize ? ` Your pumpkin won ${s.prize}c` : ''}`, x + 84, ny + 16, { size: 15, weight: '700' });
   text(ctx, 'Space or click to wake up', x + w / 2, y + h - 18, { size: 13, align: 'center', color: shade(INK, 0.4) });
   ctx.globalAlpha = 1;
 }

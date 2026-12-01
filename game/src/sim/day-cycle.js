@@ -6,7 +6,8 @@ import { SEASONS, WEATHER, DAYS_PER_SEASON, festivalOn } from '../data/seasons.j
 import { rand } from '../core/rng.js';
 import { DAY_START, allPlots } from './game-state.js';
 import { advanceWeather } from './weather.js';
-import { marketNight, ordersNight } from './market.js';
+import { marketNight, ordersNight, earn } from './market.js';
+import { SEASON_GOALS } from '../data/progression.js';
 import { companionBonus, legumesFeedSoil } from './companions.js';
 
 const WILT_DAYS = 3; // dry nights in a row before a crop withers
@@ -68,7 +69,10 @@ export function endDay(game) {
         died++;
       }
     }
-    s.seasonTurn = { name: next.name, died, goal };
+    const target = SEASON_GOALS[SEASONS[(game.season + 3) % 4].id];
+    const met = goal.earned >= target.coins && goal.delivered >= target.qty;
+    if (met) earn(game, 500); // the season's goal pays a bonus as the season closes
+    s.seasonTurn = { name: next.name, died, goal, met };
     game.goal = { earned: 0, delivered: 0 };
   }
 
@@ -77,6 +81,11 @@ export function endDay(game) {
   marketNight(game);
   s.lapsed = ordersNight(game);
   s.festival = festivalOn(SEASONS[game.season].id, game.day);
+  if (s.festival?.effect === 'contest' && game.harvest.pumpkin > 0) { // the Gourd Fair judges your best pumpkin
+    game.harvest.pumpkin--;
+    earn(game, 600);
+    s.prize = 600;
+  }
   game.ledger.push(s);
   if (game.ledger.length > 28) game.ledger.shift();
   game.lastSummary = s;

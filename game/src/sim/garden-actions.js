@@ -30,6 +30,7 @@ export function useTool(game, plot) {
   if (!plot) return fail('Nothing to work here');
   if (game.beds[plot.bed].locked) return fail('This bed is not built yet');
   if (isRipe(plot)) return harvest(game, plot); // ripe crops come up with any tool: the quickest way to pick
+  if (game.energy <= 0) return fail('Too tired: sleep (Z) to get your energy back');
   switch (game.tool) {
     case 'hoe': return till(game, plot);
     case 'can': return water(game, plot);

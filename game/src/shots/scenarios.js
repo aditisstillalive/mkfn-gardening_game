@@ -109,6 +109,7 @@ function playUntil(game, plan, day) {
 
 /** One scripted morning: sow what is due today, pick the rows marked for picking, water every crop. */
 function playDay(game, plan, d, shotDay = false) {
+  game.energy = 1e6; // the script works a whole allotment in one morning
   for (const [bed, a, b, crop, age] of plan.rows) {
     if (plan.day - age !== d) continue;
     for (let i = a; i <= b; i++) {
