@@ -1,6 +1,6 @@
 # Bramblewick Allotment: design notes
 
-An original cosy gardening game: one allotment, four seasons of 28 days, 24 crops, a village market.
+An original cosy gardening game: one allotment, four seasons of 28 days, 28 crops, a village market.
 Everything (art, names, sounds) is drawn or synthesised by the game's own code; nothing is loaded from the network.
 
 ## The judge's checklist (from RULES.txt, in order) and how each is won
@@ -24,9 +24,9 @@ year ribbon), seed satchel with counts, harvest basket with counts, orders and t
 bars, coins. Top-left chip: date, weather and 4-day forecast. Bottom hotbar with the can selected.
 
 ## Pillar shots
-2. `?shot=seasons`: autumn storm, rain soaking every bed, pumpkins and squash ripening, frost warning in the
-   forecast, wilted out-of-season crops, the season-change banner counts.
-3. `?shot=almanac`: the Seed Almanac over the garden: all 24 crops, each drawn at its 5 stages, with seasons,
+2. `?shot=seasons`: the cover's own allotment played on into autumn: a storm soaking every bed, pumpkins ripe,
+   frost in the forecast, the summer crops withered where they stood when the season turned.
+3. `?shot=almanac`: the Seed Almanac over the garden: all 28 crops, each drawn at its 5 stages, with seasons,
    days, regrowth, water need and coins per day.
 4. `?shot=market`: the village market: sell prices with trend sparklines, patron orders with deadlines,
    the upgrade tree (bigger cans, sprinklers, compost, new beds) and the day ledger.
