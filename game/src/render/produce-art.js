@@ -16,14 +16,14 @@ export function drawProduce(ctx, crop, x, y, size, opts = {}) {
     case 'round': roundFruit(ctx, crop, f, leaf); break;
     case 'long': longFruit(ctx, crop, f, leaf); break;
     case 'pod': pod(ctx, f); break;
-    case 'berry': berry(ctx, f, leaf, accent); break;
+    case 'berry': berry(ctx, f, leaf); break;
     case 'head': head(ctx, crop, f, leaf, accent); break;
     case 'cup': tulipCup(ctx, f, leaf); break;
     case 'pompom': pompom(ctx, f, accent); break;
     case 'bell': bells(ctx, f, leaf); break;
     case 'disc': sunDisc(ctx, f, accent); break;
     case 'ear': cornEar(ctx, f, leaf); break;
-    case 'gourd': gourd(ctx, crop, f, leaf, accent); break;
+    case 'gourd': gourd(ctx, crop, f, accent); break;
     case 'tuber': tuber(ctx, f); break;
     case 'bulb': bulb(ctx, f, accent); break;
     case 'stalk': stalk(ctx, f, leaf, accent); break;
@@ -101,7 +101,7 @@ function pod(ctx, f) {
   for (const t of [-5, 0, 5]) { ellipse(ctx, 1 + t * 0.12, t, 1.8, 2.2); ctx.fill(); }
 }
 
-function berry(ctx, f, leaf, accent) {
+function berry(ctx, f, leaf) {
   ctx.fillStyle = f;
   ctx.beginPath(); ctx.moveTo(0, 12); ctx.bezierCurveTo(-12, 2, -9, -8, 0, -6); ctx.bezierCurveTo(9, -8, 12, 2, 0, 12); ctx.fill();
   outline(ctx, f);
@@ -109,7 +109,6 @@ function berry(ctx, f, leaf, accent) {
   for (const [sx, sy] of [[-4, -1], [0, 1], [4, -1], [-2, 5], [2, 5], [0, -3]]) { ellipse(ctx, sx, sy, 0.8, 1.1); ctx.fill(); }
   ctx.fillStyle = leaf;
   for (const a of [-1, -0.4, 0.4, 1]) blob(ctx, leaf, Math.sin(a) * 4, -7, 3.5, 1.5, a);
-  void accent;
 }
 
 function head(ctx, crop, f, leaf, accent) {
@@ -191,7 +190,7 @@ function cornEar(ctx, f, leaf) {
   for (const d of [-1.5, 0, 1.5]) { ctx.beginPath(); ctx.moveTo(d * 0.5, -11); ctx.quadraticCurveTo(d * 3, -14, d * 2, -16); ctx.stroke(); }
 }
 
-function gourd(ctx, crop, f, leaf, accent) {
+function gourd(ctx, crop, f, accent) {
   if (crop.id === 'melon') {
     blob(ctx, f, 0, 1, 11, 10);
     ctx.strokeStyle = accent; ctx.lineWidth = 2;
@@ -206,7 +205,6 @@ function gourd(ctx, crop, f, leaf, accent) {
   for (const o of [-5, 0, 5]) { ctx.beginPath(); ctx.moveTo(o * 0.6, -7); ctx.quadraticCurveTo(o * 1.4, 2, o * 0.6, 11); ctx.stroke(); }
   ctx.fillStyle = accent; ctx.fillRect(-1.5, -12, 3, 6);
   shine(ctx, -6, -1, 2.2);
-  void leaf;
 }
 
 function tuber(ctx, f) {

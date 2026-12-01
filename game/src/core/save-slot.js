@@ -9,7 +9,6 @@ export function saveGame(game) {
   } catch {
     // no storage: the garden lives for this visit only
   }
-  void 0;
 }
 
 export function loadGame() {

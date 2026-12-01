@@ -28,7 +28,7 @@ export function drawPlant(ctx, cropId, growth, x, y, opts = {}) {
   ctx.fillStyle = 'rgba(30,18,8,0.22)';
   ellipse(ctx, 0, 1, 6 + 16 * g * (st > 0 ? 1 : 0.4), 3 + 3 * g);
   ctx.fill();
-  if (st === 0) seedMound(ctx, p);
+  if (st === 0) seedMound(ctx);
   else if (st === 1) sprout(ctx, p);
   else FORMS[crop.form](ctx, p);
   if (opts.marker && st <= 1) marker(ctx, crop);
@@ -112,14 +112,13 @@ function sparkle(ctx, x, y, r) {
 
 // ---- early stages, shared by every crop ----
 
-function seedMound(ctx, p) {
+function seedMound(ctx) {
   ctx.fillStyle = '#6e4a2c';
   ellipse(ctx, 0, -2, 13, 6); ctx.fill();
   ctx.fillStyle = '#86603a';
   ellipse(ctx, -2, -4, 8, 3); ctx.fill();
   ctx.fillStyle = '#f1dfae';
   for (const [sx, sy] of [[-5, -3], [1, -5], [5, -2]]) { ellipse(ctx, sx, sy, 1.6, 1.1, 0.4); ctx.fill(); }
-  void p;
 }
 
 function sprout(ctx, p) {

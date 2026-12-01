@@ -145,9 +145,7 @@ function ordersCard(ctx, game, view, x, y) {
     text(ctx, `${Math.min(game.harvest[o.crop] ?? 0, o.qty)}/${o.qty}`, x + 166, oy + 15, { size: 11, align: 'right', color: ready ? SAGE : shade(INK, 0.35), weight: '800' });
     text(ctx, `${left}d`, x + 190, oy + 15, { size: 11, align: 'right', color: left <= 2 ? TERRACOTTA : shade(INK, 0.35), weight: '800' });
     coin(ctx, x + 202, oy + 11, 4.5);
-    text(ctx, String(o.reward), x + 248, oy + 15, { size: 11, align: 'right', weight: '800' });
-    void patron;
-    if (ready) view.hits.push({ x: x + 8, y: oy, w: 244, h: 22, action: { type: 'deliver', id: o.id } });
+    text(ctx, String(o.reward), x + 248, oy + 15, { size: 11, align: 'right', weight: '800' });    if (ready) view.hits.push({ x: x + 8, y: oy, w: 244, h: 22, action: { type: 'deliver', id: o.id } });
   });
 }
 

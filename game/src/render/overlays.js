@@ -1,7 +1,7 @@
 // Full panels over the garden: the Seed Almanac (every crop at every stage, with its planning numbers), the
 // village Market (price board with trends, seed stall, upgrade bench), the night's ledger card and the title/help
 // card. The HUD stays visible beside them; clickable rows register hit boxes in view.hits.
-import { CROPS, CROP_BY_ID, STAGES, coinsPerDay } from '../data/crops.js';
+import { CROPS, coinsPerDay } from '../data/crops.js';
 import { SEASONS, WEATHER, FESTIVALS } from '../data/seasons.js';
 import { TOOLS, UPGRADES } from '../data/progression.js';
 import { canBuyUpgrade, seedPrice } from '../sim/market.js';
@@ -70,7 +70,6 @@ export function drawAlmanac(ctx, game, view, t) {
     text(ctx, cpd.toFixed(1), x + 462, y + 20, { size: 12.5, weight: '800', align: 'right' });
   });
   text(ctx, 'Tab closes · regrowing crops (↻) keep fruiting after the first pick · rich soil gives double harvests', BOX.x + BOX.w / 2, BOX.y + BOX.h - 10, { size: 12, align: 'center', color: shade(INK, 0.35) });
-  void STAGES;
 }
 
 // ---- Market ----
@@ -228,5 +227,4 @@ export function drawHelp(ctx) {
   });
   text(ctx, `Festivals: ${FESTIVALS.map((f) => f.name).join(' · ')}`, x + w / 2, y + h - 44, { size: 13, align: 'center', color: PLUM, weight: '700' });
   text(ctx, 'Click or press any key to start · H shows this card again', x + w / 2, y + h - 18, { size: 13, align: 'center', color: shade(INK, 0.4) });
-  void CROP_BY_ID;
 }
