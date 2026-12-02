@@ -7,6 +7,7 @@ import { endDay } from '../sim/day-cycle.js';
 import { sellCrop, initPrices, refreshOrders, buyUpgrade, updatePrices } from '../sim/market.js';
 import { rollForecast } from '../sim/weather.js';
 import { CROPS } from '../data/crops.js';
+import { SEASONS } from '../data/seasons.js';
 import { PLOT } from '../data/garden-layout.js';
 
 // A planting row: [bed, first plot, last plot, crop, age in days on the shot day, pick when ripe?]
@@ -37,7 +38,7 @@ const PLANS = {
       [3, 0, 3, 'radish', 2, false], [3, 4, 7, 'carrot', 5, false], [3, 8, 11, 'chard', 99, true], [4, 0, 3, 'dahlia', 99, true], [4, 4, 7, 'lettuce', 3, false],
       [5, 0, 3, 'pumpkin', 5, false], [5, 8, 11, 'cabbage', 0, false],
     ],
-    player: { x: 180, y: 578, dir: 'right', pose: 'idle' },
+    player: { x: 340, y: 236, dir: 'left', pose: 'pick' }, tool: 'basket',
     toast: 'Storm: every bed soaked · summer crops died back with the season',
   },
   almanac: {
@@ -51,7 +52,7 @@ const PLANS = {
     player: { x: 340, y: 330, dir: 'down', pose: 'idle' }, overlay: 'almanac',
   },
   market: {
-    season: 1, day: 20, clock: 17 * 60 + 10, weather: 'sun', forecast: ['sun', 'cloud', 'rain', 'heat'],
+    season: 1, day: 20, clock: 17 * 60 + 10, weather: 'sun', forecast: ['storm', 'cloud', 'rain', 'heat'],
     upgrades: ['can2', 'bed6', 'compost2', 'sprinkler'], coins: 2140,
     rows: [
       [0, 0, 3, 'tomato', 16, true], [0, 4, 7, 'pepper', 15, true], [0, 8, 11, 'basil', 12, true],
@@ -142,12 +143,12 @@ function playDay(game, plan, d, shotDay = false) {
 
 /** Freeze the shot: the satchel, weather, clock and the gardener's pose. */
 function pose(game, plan) {
-  for (const c of CROPS) game.seeds[c.id] = 0;
-  Object.assign(game.seeds, { tomato: 6, carrot: 12, beet: 9, basil: 5, corn: 4, sunflower: 7, melon: 3, bean: 8, lavender: 2, cabbage: 6, kale: 10, pumpkin: 4, radish: 14, garlic: 5, pea: 6, dahlia: 3, courgette: 5, chard: 6 });
+  const season = SEASONS[plan.season].id; // a satchel of mostly this season's seeds, a few saved for the next
+  CROPS.forEach((c, i) => { game.seeds[c.id] = c.seasons.includes(season) ? 3 + (i * 7 + plan.day) % 12 : i % 5 ? 0 : 2; });
   game.seedSel = plan.season === 2 ? 'kale' : plan.season === 0 ? 'radish' : 'carrot';
   game.weather.today = plan.weather;
   game.weather.forecast = [...plan.forecast, 'sun'];
-  Object.assign(game, { coins: plan.coins, clock: plan.clock, energy: 72, compost: 4, tool: 'can' });
+  Object.assign(game, { coins: plan.coins, clock: plan.clock, energy: 72, compost: plan.day % 7, tool: plan.tool ?? 'can' });
   game.ledgerToday = Math.round(game.coins * 0.11);
   game.can.water = Math.round(game.can.cap * 0.6);
   updatePrices(game);

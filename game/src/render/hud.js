@@ -8,7 +8,7 @@ import { absDay, clockText } from '../sim/game-state.js';
 import { canDeliver, seasonGoal } from '../sim/market.js';
 import { drawProduce } from './produce-art.js';
 import { coin, seedPacket, toolIcon, weatherIcon, drop } from './icons.js';
-import { card, roundRect, text, shade, ellipse, INK, PAPER, PAPER_DARK, TERRACOTTA, SAGE, WATER, SERIF, GOLD, PLUM } from './palette.js';
+import { card, roundRect, text, shade, ellipse, INK, PAPER, PAPER_DARK, TERRACOTTA, SAGE, WATER, SERIF, GOLD, PLUM, FONT } from './palette.js';
 
 const PX = 1000, PW = 280;
 
@@ -114,9 +114,11 @@ function basketCard(ctx, game, x, y) {
   });
 }
 
+/** Width of a string in the HUD font: measured with the same font stack that text() draws with. */
+const measure = (ctx, str, style) => { ctx.font = `${style} ${FONT}`; return ctx.measureText(str).width; };
+
 function badge(ctx, x, y, str) {
-  ctx.font = `800 11px ${'"Trebuchet MS", sans-serif'}`;
-  const w = Math.max(16, ctx.measureText(str).width + 8);
+  const w = Math.max(16, measure(ctx, str, '800 11px') + 8);
   ctx.fillStyle = INK; roundRect(ctx, x - w + 4, y - 12, w, 15, 7); ctx.fill();
   text(ctx, str, x - w / 2 + 4, y - 1, { size: 11, color: '#fff6e0', align: 'center', weight: '800' });
 }
@@ -141,11 +143,12 @@ function ordersCard(ctx, game, view, x, y) {
     ctx.fillStyle = ready ? 'rgba(111,145,80,0.22)' : 'rgba(255,255,255,0.35)'; roundRect(ctx, x + 8, oy, 244, 22, 5); ctx.fill();
     ctx.fillStyle = patron.color; ellipse(ctx, x + 16, oy + 11, 4, 4); ctx.fill();
     drawProduce(ctx, c, x + 32, oy + 11, 16);
-    text(ctx, `${o.qty} ${c.name.length > 12 ? c.name.split(' ').pop() : c.name}`, x + 44, oy + 15, { size: 11.5 });
-    text(ctx, `${Math.min(game.harvest[o.crop] ?? 0, o.qty)}/${o.qty}`, x + 166, oy + 15, { size: 11, align: 'right', color: ready ? SAGE : shade(INK, 0.35), weight: '800' });
-    text(ctx, `${left}d`, x + 190, oy + 15, { size: 11, align: 'right', color: left <= 2 ? TERRACOTTA : shade(INK, 0.35), weight: '800' });
-    coin(ctx, x + 202, oy + 11, 4.5);
-    text(ctx, String(o.reward), x + 248, oy + 15, { size: 11, align: 'right', weight: '800' });    if (ready) view.hits.push({ x: x + 8, y: oy, w: 244, h: 22, action: { type: 'deliver', id: o.id } });
+    text(ctx, `${o.qty} ${c.name.length > 10 ? c.name.split(' ').pop() : c.name}`, x + 42, oy + 15, { size: 11 });
+    text(ctx, `${Math.min(game.harvest[o.crop] ?? 0, o.qty)}/${o.qty}`, x + 164, oy + 15, { size: 11, align: 'right', color: ready ? SAGE : shade(INK, 0.35), weight: '800' });
+    text(ctx, `${left}d`, x + 196, oy + 15, { size: 11, align: 'right', color: left <= 2 ? TERRACOTTA : shade(INK, 0.35), weight: '800' });
+    coin(ctx, x + 242 - measure(ctx, String(o.reward), '800 11px'), oy + 11, 4.5);
+    text(ctx, String(o.reward), x + 250, oy + 15, { size: 11, align: 'right', weight: '800' });
+    if (ready) view.hits.push({ x: x + 8, y: oy, w: 244, h: 22, action: { type: 'deliver', id: o.id } });
   });
 }
 
@@ -162,11 +165,12 @@ function statusCard(ctx, game, x, y) {
   text(ctx, `${game.coins}c`, x + 40, y + 32, { size: 24, font: SERIF, weight: '700' });
   text(ctx, `today +${game.ledgerToday ?? 0}c`, x + 250, y + 30, { size: 12, align: 'right', color: SAGE, weight: '800' });
   text(ctx, 'Energy', x + 12, y + 60, { size: 11.5 });
-  ctx.fillStyle = '#e2d2ae'; roundRect(ctx, x + 58, y + 51, 70, 10, 5); ctx.fill();
-  ctx.fillStyle = game.energy > 30 ? '#7fae4a' : TERRACOTTA; roundRect(ctx, x + 58, y + 51, 70 * game.energy / 100, 10, 5); ctx.fill();
-  drop(ctx, x + 142, y + 57, 5);
-  text(ctx, `${game.can.water}/${game.can.cap}`, x + 151, y + 61, { size: 12, weight: '800', color: '#2f6f9a' });
-  text(ctx, `compost ${game.compost}`, x + 250, y + 61, { size: 11.5, align: 'right' });
+  ctx.fillStyle = '#e2d2ae'; roundRect(ctx, x + 56, y + 51, 60, 10, 5); ctx.fill();
+  ctx.fillStyle = game.energy > 30 ? '#7fae4a' : TERRACOTTA; roundRect(ctx, x + 56, y + 51, 60 * game.energy / 100, 10, 5); ctx.fill();
+  drop(ctx, x + 130, y + 57, 5);
+  text(ctx, `${game.can.water}/${game.can.cap}`, x + 139, y + 61, { size: 12, weight: '800', color: '#2f6f9a' });
+  toolIcon(ctx, 'compost', x + 222, y + 55, 0.6);
+  text(ctx, String(game.compost), x + 250, y + 61, { size: 12, align: 'right', weight: '800' });
 }
 
 // ---- date chip ----
@@ -197,7 +201,7 @@ function dateChip(ctx, game, x, y) {
 
 function hotbar(ctx, game, view) {
   const n = TOOLS.length;
-  const w = n * 62 + 96, x0 = 500 - w / 2, y0 = 726;
+  const w = n * 62 + 108, x0 = 500 - w / 2, y0 = 726;
   card(ctx, x0, y0, w, 66, 'rgba(246,236,214,0.96)', 14);
   TOOLS.forEach((tool, i) => {
     const x = x0 + 10 + i * 62, sel = game.tool === tool.id;
@@ -214,11 +218,11 @@ function hotbar(ctx, game, view) {
   });
   const sx = x0 + 10 + n * 62 + 4;
   const crop = CROP_BY_ID[game.seedSel];
-  seedPacket(ctx, crop, sx + 6, y0 + 9, 34, 42);
-  badge(ctx, sx + 40, y0 + 52, String(game.seeds[game.seedSel] ?? 0));
-  text(ctx, 'Q', sx - 2, y0 + 36, { size: 11, weight: '800', color: shade(INK, 0.3) });
-  text(ctx, 'R', sx + 50, y0 + 36, { size: 11, weight: '800', color: shade(INK, 0.3) });
-  text(ctx, crop.name, sx + 23, y0 + 63, { size: 9.5, align: 'center', weight: '800' });
+  seedPacket(ctx, crop, sx + 13, y0 + 6, 34, 38);
+  badge(ctx, sx + 47, y0 + 46, String(game.seeds[game.seedSel] ?? 0));
+  text(ctx, 'Q', sx, y0 + 30, { size: 11, weight: '800', color: shade(INK, 0.3) });
+  text(ctx, 'R', sx + 52, y0 + 30, { size: 11, weight: '800', color: shade(INK, 0.3) });
+  text(ctx, crop.name, sx + 30, y0 + 59, { size: 9.5, align: 'center', weight: '800' });
 }
 
 // ---- feedback ----
@@ -230,8 +234,7 @@ function pops(ctx, game, t) {
     ctx.globalAlpha = 1 - age * age;
     const y = p.y - age * 34;
     if (p.crop) drawProduce(ctx, CROP_BY_ID[p.crop], p.x - 18, y - 5, 18);
-    ctx.font = `800 15px ${'"Trebuchet MS", sans-serif'}`;
-    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(40,26,14,0.75)'; ctx.textAlign = 'center';
+    ctx.font = `800 15px ${FONT}`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(40,26,14,0.75)'; ctx.textAlign = 'center';
     ctx.strokeText(p.text, p.x + (p.crop ? 8 : 0), y);
     ctx.fillStyle = p.color; ctx.fillText(p.text, p.x + (p.crop ? 8 : 0), y);
     ctx.globalAlpha = 1;
@@ -241,8 +244,7 @@ function pops(ctx, game, t) {
 function toasts(ctx, view) {
   const live = view.toasts.filter((m) => m.until > view.now);
   live.slice(-3).forEach((m, i) => {
-    ctx.font = `700 14px ${'"Trebuchet MS", sans-serif'}`;
-    const w = ctx.measureText(m.text).width + 30;
+    const w = measure(ctx, m.text, '700 14px') + 30;
     const x = 500 - w / 2, y = 90 + i * 34;
     ctx.globalAlpha = Math.min(1, (m.until - view.now) * 2);
     card(ctx, x, y, w, 26, m.bad ? '#f3d2c2' : PAPER, 13);

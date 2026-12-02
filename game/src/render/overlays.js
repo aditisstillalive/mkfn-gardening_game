@@ -52,7 +52,7 @@ export function drawAlmanac(ctx, game, view, t) {
     roundRect(ctx, x, y, colW - 8, rowH - 3, 6); ctx.fill();
     if (now) { ctx.fillStyle = SEASON_COL[season.id]; ctx.fillRect(x, y + 4, 4, rowH - 11); }
     drawProduce(ctx, c, x + 20, y + rowH / 2 - 1, 22);
-    text(ctx, c.name, x + 38, y + 16, { size: 13, weight: '800', color: now ? INK : shade(INK, 0.4) });
+    text(ctx, c.name, x + 38, y + 16, { size: 13, weight: '800', color: now ? INK : shade(INK, 0.22) });
     seasonDots(ctx, c, x + 42, y + 28);
     if (c.regrow) text(ctx, `↻${c.regrow}d`, x + 90, y + 32, { size: 10.5, color: SAGE, weight: '800' });
     ctx.save();
@@ -82,17 +82,17 @@ export function drawMarket(ctx, game, view) {
   const season = SEASONS[game.season].id;
   const board = [...held, ...CROPS.filter((c) => !held.includes(c) && c.seasons.includes(season))].slice(0, 11);
   text(ctx, 'Price board', BOX.x + 16, y0 + 8, { size: 17, font: SERIF, weight: '700' });
-  text(ctx, 'held  price  trend', BOX.x + 336, y0 + 8, { size: 10.5, align: 'right', color: shade(INK, 0.4), weight: '800' });
+  for (const [label, cx] of [['price', 190], ['trend', 238]]) text(ctx, label, BOX.x + cx, y0 + 8, { size: 10.5, align: 'center', color: shade(INK, 0.4), weight: '800' });
   board.forEach((c, i) => {
     const y = y0 + 18 + i * 45;
     const n = game.harvest[c.id] ?? 0;
     ctx.fillStyle = i % 2 ? 'rgba(232,216,182,0.55)' : 'rgba(255,250,236,0.8)'; roundRect(ctx, BOX.x + 10, y, 330, 41, 6); ctx.fill();
     drawProduce(ctx, c, BOX.x + 30, y + 20, 26);
-    text(ctx, c.name, BOX.x + 50, y + 18, { size: 13, weight: '800' });
+    text(ctx, c.name, BOX.x + 50, y + 18, { size: 12.5, weight: '800' });
     text(ctx, n ? `x${n}` : '—', BOX.x + 50, y + 34, { size: 11.5, color: n ? SAGE : shade(INK, 0.5), weight: '800' });
-    coin(ctx, BOX.x + 160, y + 20, 6);
-    text(ctx, String(game.prices[c.id]), BOX.x + 170, y + 25, { size: 15, weight: '800' });
-    spark(ctx, game.priceHistory[c.id], BOX.x + 206, y + 8, 50, 24);
+    coin(ctx, BOX.x + 174, y + 20, 6);
+    text(ctx, String(game.prices[c.id]), BOX.x + 183, y + 25, { size: 15, weight: '800' });
+    spark(ctx, game.priceHistory[c.id], BOX.x + 218, y + 8, 40, 24);
     if (n) {
       ctx.fillStyle = SAGE; roundRect(ctx, BOX.x + 278, y + 9, 56, 24, 6); ctx.fill();
       text(ctx, 'Sell all', BOX.x + 306, y + 25, { size: 12, align: 'center', color: '#fff', weight: '800' });

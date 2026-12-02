@@ -11,11 +11,13 @@ import { drawPlant } from './plant-art.js';
 import { drawGardener, drawPourStream, spoutPoint } from './gardener.js';
 import { drop, toolIcon, coin } from './icons.js';
 import { drawProduce } from './produce-art.js';
-import { ellipse, mix, roundRect, shade, text, SOIL_DRY, SOIL_WET, WOOD, WOOD_DARK, INK, PAPER, SERIF } from './palette.js';
+import { ellipse, mix, roundRect, shade, text, SOIL_DRY, SOIL_WET, WOOD, WOOD_DARK, INK, PAPER, SERIF, FONT } from './palette.js';
 
 let groundCache = { key: '', canvas: null };
+let labelsOn = true;
 
 export function drawGarden(ctx, game, t, view) {
+  labelsOn = !view.overlay;
   const season = SEASONS[game.season];
   const key = `${season.id}`;
   if (groundCache.key !== key) groundCache = { key, canvas: paintGround(season) };
@@ -281,7 +283,8 @@ function marketCart(ctx, game) {
 }
 
 function label(ctx, x, y, str) {
-  ctx.font = `700 12px ${'"Trebuchet MS", sans-serif'}`;
+  if (!labelsOn) return; // world labels step aside while a panel is open
+  ctx.font = `700 12px ${FONT}`;
   const w = ctx.measureText(str).width + 14;
   ctx.fillStyle = 'rgba(58,42,31,0.72)'; roundRect(ctx, x - w / 2, y - 13, w, 18, 9); ctx.fill();
   text(ctx, str, x, y, { size: 12, color: '#fbf3e0', align: 'center', weight: '700' });

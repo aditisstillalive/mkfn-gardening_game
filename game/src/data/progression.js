@@ -9,13 +9,13 @@ export const TOOLS = [
 ];
 
 export const UPGRADES = [
-  { id: 'can2', name: 'Copper Can', cost: 350, tier: 1, desc: 'Can holds 20 pours, waters a 3-plot row', needs: null },
-  { id: 'can3', name: 'Brass Rose Can', cost: 900, tier: 2, desc: 'Can holds 36 pours, waters a 3x3 patch', needs: 'can2' },
-  { id: 'sprinkler', name: 'Bed Sprinklers', cost: 700, tier: 2, desc: 'Two beds water themselves each morning', needs: 'can2' },
+  { id: 'can2', name: 'Copper Can', cost: 350, tier: 1, desc: 'Holds 20 pours, waters a row of 3', needs: null },
+  { id: 'can3', name: 'Brass Rose Can', cost: 900, tier: 2, desc: 'Holds 36 pours, waters a 3x3 patch', needs: 'can2' },
+  { id: 'sprinkler', name: 'Bed Sprinklers', cost: 700, tier: 2, desc: 'Waters two beds each morning', needs: 'can2' },
   { id: 'bed6', name: 'Sixth Raised Bed', cost: 500, tier: 1, desc: 'Build the last bed: +12 plots', needs: null },
   { id: 'compost2', name: 'Hot Compost Bay', cost: 420, tier: 1, desc: 'Compost bin makes 3 loads a day', needs: null },
-  { id: 'coldframe', name: 'Cold Frames', cost: 1200, tier: 3, desc: 'Frost no longer harms bed 1 and 2', needs: 'sprinkler' },
-  { id: 'cart', name: 'Market Cart', cost: 800, tier: 2, desc: 'Sell prices +15%, one more order slot', needs: 'bed6' },
+  { id: 'coldframe', name: 'Cold Frames', cost: 1200, tier: 3, desc: 'Shields beds 1 and 2 from frost', needs: 'sprinkler' },
+  { id: 'cart', name: 'Market Cart', cost: 800, tier: 2, desc: 'Prices +15%, one more order slot', needs: 'bed6' },
 ];
 
 export const PATRONS = [
