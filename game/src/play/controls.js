@@ -29,6 +29,11 @@ export function attachControls(canvas, session) {
     click(session, view.mouse);
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('wheel', (e) => { // scrolls the market's price board
+    if (view.overlay !== 'market') return;
+    e.preventDefault();
+    view.boardTop = Math.max(0, (view.boardTop ?? 0) + Math.sign(e.deltaY));
+  }, { passive: false });
   window.addEventListener('keydown', (e) => {
     unlockAudio();
     if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();

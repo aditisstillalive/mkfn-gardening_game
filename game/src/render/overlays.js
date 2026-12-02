@@ -80,7 +80,9 @@ export function drawMarket(ctx, game, view) {
   const y0 = BOX.y + 58;
   // price board
   const season = SEASONS[game.season].id;
-  const board = [...held, ...CROPS.filter((c) => !held.includes(c) && c.seasons.includes(season))].slice(0, 11);
+  const all = [...held, ...CROPS.filter((c) => !held.includes(c) && c.seasons.includes(season))];
+  const top = view.boardTop = Math.min(view.boardTop ?? 0, Math.max(0, all.length - 11));
+  const board = all.slice(top, top + 11);
   text(ctx, 'Price board', BOX.x + 16, y0 + 8, { size: 17, font: SERIF, weight: '700' });
   for (const [label, cx] of [['price', 190], ['trend', 238]]) text(ctx, label, BOX.x + cx, y0 + 8, { size: 10.5, align: 'center', color: shade(INK, 0.4), weight: '800' });
   board.forEach((c, i) => {
@@ -92,13 +94,15 @@ export function drawMarket(ctx, game, view) {
     text(ctx, n ? `x${n}` : '—', BOX.x + 50, y + 34, { size: 11.5, color: n ? SAGE : shade(INK, 0.5), weight: '800' });
     coin(ctx, BOX.x + 174, y + 20, 6);
     text(ctx, String(game.prices[c.id]), BOX.x + 183, y + 25, { size: 15, weight: '800' });
-    spark(ctx, game.priceHistory[c.id], BOX.x + 218, y + 8, 40, 24);
+    spark(ctx, [...(game.priceHistory[c.id] ?? []), game.prices[c.id]], BOX.x + 218, y + 8, 40, 24); // ends on today's live price
     if (n) {
       ctx.fillStyle = SAGE; roundRect(ctx, BOX.x + 278, y + 9, 56, 24, 6); ctx.fill();
       text(ctx, 'Sell all', BOX.x + 306, y + 25, { size: 12, align: 'center', color: '#fff', weight: '800' });
       view.hits.push({ x: BOX.x + 278, y: y + 9, w: 56, h: 24, action: { type: 'sell', id: c.id } });
     }
   });
+  const below = all.length - top - board.length;
+  if (top || below) text(ctx, `${top ? `▴ ${top} above · ` : ''}${below ? `${below} more below ▾ · ` : ''}scroll`, BOX.x + 175, y0 + 18 + board.length * 45 + 16, { size: 11.5, align: 'center', color: shade(INK, 0.4), weight: '800' });
   // seed stall
   const sx = BOX.x + 356;
   text(ctx, 'Seed stall', sx, y0 + 8, { size: 17, font: SERIF, weight: '700' });
@@ -148,7 +152,7 @@ export function drawMarket(ctx, game, view) {
 function spark(ctx, hist, x, y, w, h) {
   if (!hist || hist.length < 2) return;
   const lo = Math.min(...hist), hi = Math.max(...hist), span = Math.max(1, hi - lo);
-  const up = hist[hist.length - 1] >= hist[hist.length - 2];
+  const up = hist[hist.length - 1] >= hist[Math.max(0, hist.length - 4)]; // against three days ago
   ctx.strokeStyle = up ? SAGE : TERRACOTTA; ctx.lineWidth = 2;
   ctx.beginPath();
   hist.forEach((v, i) => { const px = x + (i / (hist.length - 1)) * w, py = y + h - ((v - lo) / span) * h; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });

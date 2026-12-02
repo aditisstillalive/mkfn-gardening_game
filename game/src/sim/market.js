@@ -9,6 +9,7 @@ import { absDay } from './game-state.js';
 export function initPrices(game) {
   for (const c of CROPS) {
     game.sold[c.id] = 0;
+    (game.demand ??= {})[c.id] = 1;
     game.priceHistory[c.id] = [];
   }
   updatePrices(game);
@@ -21,16 +22,21 @@ export function updatePrices(game) {
   const fest = festivalOn(season, game.day);
   for (const c of CROPS) {
     let p = c.price * (c.seasons.includes(season) ? 1 : 1.25);
-    p *= 1 - Math.min(0.45, game.sold[c.id] * 0.035);
+    p *= (1 - Math.min(0.45, game.sold[c.id] * 0.035)) * (game.demand?.[c.id] ?? 1);
     if (fest?.effect === 'prices') p *= c.form === 'bloom' && season === 'winter' ? 2 : 1.5;
     if (game.upgrades.cart) p *= 1.15;
     game.prices[c.id] = Math.max(1, Math.round(p));
   }
 }
 
-/** Overnight: gluts ease, prices are re-read and each crop's price joins its trend line. */
+/** Overnight: gluts ease, village demand drifts, prices are re-read and each crop's price joins its trend line. */
 export function marketNight(game) {
-  for (const c of CROPS) game.sold[c.id] *= 0.7;
+  const dm = (game.demand ??= {});
+  for (const c of CROPS) {
+    game.sold[c.id] *= 0.7;
+    const d = dm[c.id] ?? 1;
+    dm[c.id] = Math.min(1.3, Math.max(0.75, d + (1 - d) * 0.2 + (rand(game.rng) - 0.5) * 0.14));
+  }
   updatePrices(game);
   for (const c of CROPS) {
     const h = game.priceHistory[c.id];
@@ -100,10 +106,8 @@ export function refreshOrders(game) {
   const season = SEASONS[game.season].id;
   const growable = CROPS.filter((c) => c.seasons.includes(season) && c.days <= 28 - game.day + 6);
   while (game.orders.length < orderSlots(game) && growable.length) {
-    const crop = pick(game.rng, growable);
-    if (game.orders.some((o) => o.crop === crop.id)) {
-      if (rand(game.rng) < 0.7) continue;
-    }
+    const fresh = growable.filter((c) => !game.orders.some((o) => o.crop === c.id)); // patrons ask for different crops
+    const crop = pick(game.rng, fresh.length ? fresh : growable);
     const qty = randInt(game.rng, 2, crop.price > 100 ? 3 : 8);
     const due = absDay(game) + crop.days + randInt(game.rng, 3, 8);
     game.orders.push({ id: `${absDay(game)}-${crop.id}-${game.orders.length}`, patron: pick(game.rng, PATRONS).id, crop: crop.id, qty, reward: Math.round(crop.price * qty * 1.6 / 5) * 5, due });

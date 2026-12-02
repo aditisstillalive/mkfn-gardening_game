@@ -57,7 +57,11 @@ function calendarCard(ctx, game, x, y) {
     text(ctx, String(d), cx + 3, cy + 11, { size: 10, color: past ? 'rgba(58,42,31,0.45)' : INK, weight: '700' });
     if (past) { ctx.strokeStyle = 'rgba(58,42,31,0.3)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cx + 4, cy + ch - 7); ctx.lineTo(cx + cw - 8, cy + 4); ctx.stroke(); }
     const ahead = d - game.day;
-    if (ahead >= 0 && ahead <= 4) weatherIcon(ctx, ahead === 0 ? game.weather.today : game.weather.forecast[ahead - 1], cx + 21, cy + 15, 0.5);
+    if (ahead >= 0 && ahead <= 4) { // clipped so a wide icon (storm, frost) stays inside its day cell
+      ctx.save(); roundRect(ctx, cx, cy, cw - 3, ch - 3, 4); ctx.clip();
+      weatherIcon(ctx, ahead === 0 ? game.weather.today : game.weather.forecast[ahead - 1], cx + 19, cy + 17, 0.44);
+      ctx.restore();
+    }
     const fest = festivalOn(season.id, d);
     if (fest) { ctx.fillStyle = PLUM; star(ctx, cx + cw - 9, cy + 8, 5); }
     const o = due.get(d);
