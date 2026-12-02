@@ -3,7 +3,6 @@
 import { makeRng } from '../core/rng.js';
 import { BEDS, BED_COLS, BED_ROWS, PLOT } from '../data/garden-layout.js';
 import { START_KIT } from '../data/progression.js';
-import { SEASONS } from '../data/seasons.js';
 import { rollForecast } from './weather.js';
 import { refreshOrders, initPrices } from './market.js';
 
@@ -57,7 +56,6 @@ function makePlots(bi, bed) {
   return plots;
 }
 
-export const seasonOf = (game) => SEASONS[game.season];
 export const allPlots = (game) => game.beds.filter((b) => !b.locked).flatMap((b) => b.plots);
 
 /** Day number counted from the first of spring, year one: used for order deadlines. */

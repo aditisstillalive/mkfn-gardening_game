@@ -1,5 +1,5 @@
-// The plot inspector: a small card beside the plot under the cursor with what the soil and crop are doing: growth
-// stage and days to ripe, tonight's moisture against the crop's need, fertility, and what will happen overnight.
+// The plot inspector: a card beside the hovered plot with growth stage, days to ripe, moisture against the
+// crop's need, fertility and companions.
 import { CROP_BY_ID, STAGES, stageFor } from '../data/crops.js';
 import { PLOT } from '../data/garden-layout.js';
 import { isRipe } from '../sim/garden-actions.js';

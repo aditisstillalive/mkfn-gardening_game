@@ -1,6 +1,5 @@
-// Screenshot scenarios (?shot=cover|seasons|almanac|market): each plays a scripted gardener through real days of
-// the simulation (tilling, sowing, watering, picking, selling, sleeping) so the shot shows a garden the game itself
-// grew. `after` chains plans: the autumn shot is the cover's own allotment, played on through the season's turn.
+// Screenshot scenarios (?shot=name): a scripted gardener plays real simulated days, so each shot shows a garden
+// the game itself grew. `after` chains plans: the autumn shot is the cover's allotment played on past the turn.
 import { createGame } from '../sim/game-state.js';
 import { till, sow, water, harvest, refillCan, compost } from '../sim/garden-actions.js';
 import { endDay } from '../sim/day-cycle.js';
@@ -64,8 +63,6 @@ const PLANS = {
     player: { x: 800, y: 700, dir: 'right', pose: 'idle' }, overlay: 'market',
   },
 };
-
-export const SHOT_NAMES = Object.keys(PLANS);
 
 export function buildScenario(name) {
   const plan = PLANS[name] ?? PLANS.cover;

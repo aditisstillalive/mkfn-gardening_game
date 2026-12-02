@@ -1,8 +1,8 @@
-// The allotment itself: grass, hedge and cottage, gravel paths, raised beds whose soil darkens when wet and
-// speckles when rich, every crop in depth order with the gardener among them, the well, compost bay, notice
-// board and market cart. The static ground is painted once per season into an offscreen canvas.
+// The allotment: raised beds with tagged front boards, soil that darkens when wet, every crop in depth order
+// with the gardener, the well, compost bay, notice board and cart. Static ground is cached once per season.
 import { hash2 } from '../core/rng.js';
-import { CROP_BY_ID } from '../data/crops.js';
+import { CROP_BY_ID, stageFor } from '../data/crops.js';
+import { companionBonus } from '../sim/companions.js';
 import { BED_COLS, BED_ROWS, PLOT, PROPS, VIEW, bedRect } from '../data/garden-layout.js';
 import { SEASONS } from '../data/seasons.js';
 import { UPGRADES } from '../data/progression.js';
@@ -15,6 +15,7 @@ import { ellipse, mix, roundRect, shade, text, SOIL_DRY, SOIL_WET, WOOD, WOOD_DA
 
 let groundCache = { key: '', canvas: null };
 let labelsOn = true;
+const SHORT = ['seed', 'sprout', 'leaf', 'bud', 'ripe']; // stage words for the bed tags
 
 export function drawGarden(ctx, game, t, view) {
   labelsOn = !view.overlay;
@@ -40,7 +41,7 @@ export function drawGarden(ctx, game, t, view) {
   items.sort((a, b) => a.y - b.y);
   for (const it of items) it.draw();
 
-  for (const bed of game.beds) if (!bed.locked) for (const p of bed.plots) badges(ctx, p, t);
+  for (const bed of game.beds) if (!bed.locked) { for (const p of bed.plots) badges(ctx, p, t); bedTag(ctx, game, bed); }
   if (view.hoverPlot && !view.overlay) hoverMarker(ctx, game, view.hoverPlot, t);
   if (game.player.pose === 'pour' && game.player.target) drawPourStream(ctx, spoutPoint(game), game.player.target, (t * 1.6) % 1);
 }
@@ -57,6 +58,33 @@ function badges(ctx, p, t) {
   if (isThirsty(p) && !p.wateredToday) {
     ctx.fillStyle = 'rgba(255,255,255,0.85)'; ellipse(ctx, bx, by, 8, 8); ctx.fill();
     drop(ctx, bx, by + 1, 4.2);
+  }
+}
+
+/** The bed's front board: each crop with its stage and days to ripe, a moisture gauge, one companion callout. */
+function bedTag(ctx, game, bed) {
+  if (!labelsOn) return;
+  const r = bedRect(bed), y = r.y + r.h - 4, groups = new Map();
+  let wet = 0;
+  const pals = [];
+  for (const p of bed.plots) {
+    wet += p.moisture / bed.plots.length;
+    if (!p.crop || p.crop.dead) continue;
+    const c = CROP_BY_ID[p.crop.id], left = Math.ceil(c.days - p.crop.growth);
+    if (!(groups.get(c) <= left)) groups.set(c, left);
+    const b = companionBonus(game, p);
+    if (b.bees || b.basil) pals.push([p, b.bees ? 'bees: +1 pick' : 'basil: +25% growth']);
+  }
+  const str = [...groups].slice(0, 3).map(([c, d]) => `${c.name.split(' ').pop()} ${SHORT[stageFor(c, c.days - d)]}${d > 0 ? ` ${d}d` : ''}`).join(' · ');
+  ctx.font = `800 12px ${FONT}`;
+  text(ctx, str, r.x + r.w / 2, y, { size: Math.min(12, 12 * (r.w - 12) / ctx.measureText(str).width), color: '#fff3d6', align: 'center', weight: '800' });
+  for (const [c, f] of [['#4a3220', 1], ['#5fb0e0', Math.min(1, wet)]]) { ctx.fillStyle = c; ctx.fillRect(r.x + 8, r.y + r.h - 18, (r.w - 16) * f, 3); }
+  if (pals.length) { // a companion callout on the bed's top rim, over the middle plot that profits
+    const [p, s] = pals[pals.length >> 1], x = p.x + PLOT / 2;
+    ctx.font = `800 11px ${FONT}`;
+    const w = ctx.measureText(s).width + 12;
+    ctx.fillStyle = '#f4cf52'; roundRect(ctx, x - w / 2, r.y - 9, w, 17, 8); ctx.fill();
+    text(ctx, s, x, r.y + 3, { size: 11, color: INK, align: 'center', weight: '800' });
   }
 }
 

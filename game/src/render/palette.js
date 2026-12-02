@@ -6,7 +6,6 @@ export const PAPER_DARK = '#e8d8b6';
 export const TERRACOTTA = '#c4623a';
 export const SAGE = '#6f9150';
 export const PLUM = '#7a4767';
-export const SKY = '#7fb7d0';
 export const GOLD = '#e8b040';
 export const WATER = '#5aa6d8';
 export const SOIL_DRY = '#b08a5c';

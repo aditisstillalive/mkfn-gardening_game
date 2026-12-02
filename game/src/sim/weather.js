@@ -1,7 +1,7 @@
 // Weather: each day's kind is rolled from its season's table, four days ahead, so the forecast on the HUD is
 // the weather that will actually come. Rain and snow water the beds; heat dries them; frost bites tender crops.
 import { pickWeighted } from '../core/rng.js';
-import { SEASONS, WEATHER, DAYS_PER_SEASON } from '../data/seasons.js';
+import { SEASONS, DAYS_PER_SEASON } from '../data/seasons.js';
 
 function seasonAhead(game, offset) {
   const d = game.day - 1 + offset;
@@ -28,5 +28,3 @@ export function advanceWeather(game) {
   game.weather.forecast.push(rollDay(game, game.weather.forecast.length + 1));
 }
 
-export const weatherOf = (game) => WEATHER[game.weather.today];
-export const isWet = (kind) => WEATHER[kind].soak > 0;

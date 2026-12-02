@@ -1,6 +1,6 @@
 // What the gardener's hands do to a plot: till, sow, water, harvest, compost, refill the can. Each action changes
 // the game at once and returns an outcome { ok, text, kind } that the feedback layer turns into pops and sounds.
-import { CROP_BY_ID, stageFor } from '../data/crops.js';
+import { CROP_BY_ID } from '../data/crops.js';
 import { PLOT, BED_COLS, BED_ROWS } from '../data/garden-layout.js';
 import { SEASONS } from '../data/seasons.js';
 import { SEASON_GOALS } from '../data/progression.js';
@@ -17,7 +17,6 @@ export function plotAt(game, x, y) {
 }
 
 export const isRipe = (plot) => !!plot.crop && !plot.crop.dead && plot.crop.growth >= CROP_BY_ID[plot.crop.id].days;
-export const stageOf = (plot) => stageFor(CROP_BY_ID[plot.crop.id], plot.crop.growth);
 export const isThirsty = (plot) => !!plot.crop && !plot.crop.dead && !isRipe(plot) && plot.moisture < CROP_BY_ID[plot.crop.id].water;
 
 const fail = (text) => ({ ok: false, text, kind: 'fail' });
