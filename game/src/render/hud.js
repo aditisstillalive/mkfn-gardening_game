@@ -109,7 +109,7 @@ function basketCard(ctx, game, x, y) {
   const worth = have.reduce((s, c) => s + game.harvest[c.id] * game.prices[c.id], 0);
   card(ctx, x, y, 260, 112);
   heading(ctx, 'Harvest', x + 10, y + 20, `${total} items · worth ${worth}c`);
-  if (!have.length) text(ctx, 'Ripe crops sparkle: click them to pick', x + 12, y + 60, { size: 12, color: 'rgba(58,42,31,0.6)' });
+  if (!have.length) text(ctx, 'Click sparkling crops to pick', x + 12, y + 60, { size: 12, color: 'rgba(58,42,31,0.6)' });
   have.slice(0, 12).forEach((c, i) => {
     const px = x + 12 + (i % 6) * 41, py = y + 30 + Math.floor(i / 6) * 40;
     ctx.fillStyle = '#efe2c4'; roundRect(ctx, px, py, 36, 34, 6); ctx.fill();

@@ -1,6 +1,6 @@
 // Screenshot scenarios (?shot=name): a scripted gardener plays real simulated days, so each shot shows a garden
 // the game itself grew. `after` chains plans: the autumn shot is the cover's allotment played on past the turn.
-import { createGame } from '../sim/game-state.js';
+import { createGame, allPlots } from '../sim/game-state.js';
 import { till, sow, water, harvest, refillCan, compost } from '../sim/garden-actions.js';
 import { endDay } from '../sim/day-cycle.js';
 import { sellCrop, initPrices, refreshOrders, buyUpgrade, updatePrices } from '../sim/market.js';
@@ -44,7 +44,7 @@ const PLANS = {
     season: 0, day: 12, clock: 8 * 60 + 30, weather: 'cloud', forecast: ['rain', 'sun', 'sun', 'cloud'], upgrades: [], coins: 640,
     rows: [
       [0, 0, 3, 'strawberry', 10, false], [0, 4, 7, 'pea', 9, true], [0, 8, 11, 'tulip', 6, false],
-      [1, 0, 3, 'lettuce', 5, false], [1, 4, 7, 'radish', 3, false], [1, 8, 11, 'garlic', 8, false],
+      [1, 0, 3, 'lettuce', 5, false], [1, 4, 7, 'radish', 9, true], [1, 8, 11, 'garlic', 8, false],
       [2, 0, 3, 'carrot', 7, false], [2, 4, 7, 'potato', 5, false], [2, 8, 11, 'beet', 1, false],
       [3, 0, 5, 'chard', 4, false], [3, 6, 11, 'strawberry', 2, false], [4, 0, 11, 'radish', 1, false],
     ],
@@ -148,6 +148,7 @@ function pose(game, plan) {
   Object.assign(game, { coins: plan.coins, clock: plan.clock, energy: 72, compost: plan.day % 7, tool: plan.tool ?? 'can' });
   game.ledgerToday = Math.round(game.coins * 0.11);
   game.can.water = Math.round(game.can.cap * 0.6);
+  if (plan.weather === 'storm') for (const p of allPlots(game)) p.moisture = 1;
   updatePrices(game);
   const pl = game.player;
   Object.assign(pl, { x: plan.player.x, y: plan.player.y, dir: plan.player.dir, pose: plan.player.pose, poseT: 0, poseLen: 1e9 });

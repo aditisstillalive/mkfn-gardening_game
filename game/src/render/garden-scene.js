@@ -77,8 +77,8 @@ function bedTag(ctx, game, bed) {
   }
   const str = [...groups].slice(0, 3).map(([c, d]) => `${c.name.split(' ').pop()} ${SHORT[stageFor(c, c.days - d)]}${d > 0 ? ` ${d}d` : ''}`).join(' · ');
   ctx.font = `800 12px ${FONT}`;
-  text(ctx, str, r.x + r.w / 2, y, { size: Math.min(12, 12 * (r.w - 12) / ctx.measureText(str).width), color: '#fff3d6', align: 'center', weight: '800' });
-  for (const [c, f] of [['#4a3220', 1], ['#5fb0e0', Math.min(1, wet)]]) { ctx.fillStyle = c; ctx.fillRect(r.x + 8, r.y + r.h - 18, (r.w - 16) * f, 3); }
+  text(ctx, str, r.x + r.w / 2, y, { size: Math.min(12, 12 * (r.w - 28) / ctx.measureText(str).width), color: '#fff3d6', align: 'center', weight: '800' });
+  for (const [c, f] of [['#2b1c10', 1], ['#5fb0e0', Math.min(1, wet)]]) { ctx.fillStyle = c; ctx.fillRect(r.x + 8, r.y + r.h - 19, (r.w - 16) * f, 4); }
   if (pals.length) { // a companion callout on the bed's top rim, over the middle plot that profits
     const [p, s] = pals[pals.length >> 1], x = p.x + PLOT / 2;
     ctx.font = `800 11px ${FONT}`;
